@@ -8,8 +8,8 @@
 
 <p>
   <a href="https://xuqianren.github.io/Splagent/"><img src="https://img.shields.io/badge/Project_Page-online-green" alt="Project Page"></a>
-  <a href="#"><img src="https://img.shields.io/badge/arXiv-coming_soon-b31b1b" alt="arXiv"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Paper-PDF_coming_soon-lightgrey" alt="Paper"></a>
+  <a href="https://arxiv.org/pdf/2612.03734"><img src="https://img.shields.io/badge/arXiv-2612.03734-b31b1b" alt="arXiv"></a>
+  <a href="https://arxiv.org/pdf/2612.03734"><img src="https://img.shields.io/badge/Paper-PDF-blue" alt="Paper"></a>
   <a href="#"><img src="https://img.shields.io/badge/Code-coming_soon-lightgrey" alt="Code"></a>
   <a href="#"><img src="https://img.shields.io/badge/Dataset-coming_soon-yellow" alt="Dataset"></a>
 </p>
@@ -57,7 +57,7 @@ Building a scene-wide object inventory means reconciling partial observations ac
 ## TODO List
 
 - [x] Project page
-- [ ] arXiv / paper PDF
+- [x] arXiv / paper PDF
 - [ ] Pipeline code
 
 ## Quick Start
