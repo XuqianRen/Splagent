@@ -115,6 +115,8 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
 <script defer src="assets/splagent-0304-434de5543a88/search.js?v=afd9d754f9"></script>
 <script defer src="assets/splagent-0304-434de5543a88/studio.js?v=44ea2ca575"></script>
 <!-- /Splagent 03-04 assets -->
+<link rel="stylesheet" href="assets/room-tours/player.css">
+<script defer src="assets/room-tours/player.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -298,12 +300,48 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
   </div>
 </section>
 
-<section id="topdown">
-  <div class="eyebrow">02 &middot; SCENE LAYOUT</div>
-  <h2>Top-down views</h2>
-  <p style="color:var(--muted);font-size:15px">Orthographic top-down layouts of the same scenes: the input 3DGS, GPT-6 Astra, LiteReality-Agent, and ours.</p>
-  <div class="tabs" role="tablist" id="tdtabs"><button class="tab" role="tab" data-case="5" aria-selected="true">ScanNet++ &middot; Scene 1</button><button class="tab" role="tab" data-case="6" aria-selected="false">ScanNet++ &middot; Scene 2</button><button class="tab" role="tab" data-case="2" aria-selected="false">KReal &middot; Scene 1</button><button class="tab" role="tab" data-case="7" aria-selected="false">KReal &middot; Scene 2</button></div>
-  <div class="grid g4" id="tdgrid"><figure><img data-k="3dgs" src="assets/topdown_case5_3dgs.jpg" alt="Input 3DGS"><figcaption>Input 3DGS</figcaption></figure><figure><img data-k="without" src="assets/topdown_case5_without.jpg" alt="GPT-6 Astra"><figcaption>GPT-6 Astra</figcaption></figure><figure><img data-k="lra" src="assets/topdown_case5_lra.jpg" alt="LiteReality-Agent"><figcaption>LiteReality-Agent</figcaption></figure><figure><img data-k="ours" src="assets/topdown_case5_ours.jpg" alt="Ours"><figcaption>Ours</figcaption></figure></div>
+<section id="topdown" aria-labelledby="comparison-title">
+  <div class="eyebrow" id="comparison-title">02 &middot; METHOD COMPARISON</div>
+  <h2>Scene Layout <span>(Top-Down Views)</span></h2>
+  <div class="tabs" role="group" id="tdtabs" aria-label="Choose a scene for both comparisons">
+    <button class="tab" type="button" data-case="5" data-tour="scannet-01" aria-pressed="true">ScanNet++ &middot; Scene 1</button>
+    <button class="tab" type="button" data-case="6" data-tour="scannet-02" aria-pressed="false">ScanNet++ &middot; Scene 2</button>
+    <button class="tab" type="button" data-case="2" data-tour="kreal-01" aria-pressed="false">KReal &middot; Scene 1</button>
+    <button class="tab" type="button" data-case="7" data-tour="kreal-02" aria-pressed="false">KReal &middot; Scene 2</button>
+  </div>
+  <div class="grid g4" id="tdgrid">
+    <figure><img data-k="3dgs" src="assets/topdown_case5_3dgs.jpg" alt="Input 3DGS"><figcaption>Input 3DGS</figcaption></figure>
+    <figure><img data-k="without" src="assets/topdown_case5_without.jpg" alt="GPT-6 Astra"><figcaption>GPT-6 Astra</figcaption></figure>
+    <figure><img data-k="lra" src="assets/topdown_case5_lra.jpg" alt="LiteReality-Agent"><figcaption>LiteReality-Agent</figcaption></figure>
+    <figure><img data-k="ours" src="assets/topdown_case5_ours.jpg" alt="Splagent"><figcaption>Splagent (Ours)</figcaption></figure>
+  </div>
+
+  <h2 id="room-tours">Room Tour Comparison</h2>
+  <p>Follow the same camera path through all four reconstructions. Pause or drag the timeline to compare details.</p>
+  <div id="tour-player" role="group" aria-labelledby="room-tours">
+    <video muted playsinline loop preload="none" hidden></video>
+    <div class="grid g4" id="tour-grid">
+      <figure><canvas width="384" height="384" aria-label="Input 3DGS room tour"></canvas><figcaption>Input 3DGS</figcaption></figure>
+      <figure><canvas width="384" height="384" aria-label="GPT-6 Astra room tour"></canvas><figcaption>GPT-6 Astra</figcaption></figure>
+      <figure><canvas width="384" height="384" aria-label="LiteReality-Agent room tour"></canvas><figcaption>LiteReality-Agent</figcaption></figure>
+      <figure><canvas width="384" height="384" aria-label="Splagent room tour"></canvas><figcaption>Splagent (Ours)</figcaption></figure>
+    </div>
+    <div class="tour-controls">
+      <button type="button" id="tour-play" aria-label="Play room tour" title="Play">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 4v16l14-8z"/><path d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+        </svg>
+      </button>
+      <input id="tour-seek" aria-label="Room tour timeline" type="range" min="0" max="473" value="0" disabled>
+      <output for="tour-seek" aria-live="off">0:00 / 0:20</output>
+      <button type="button" id="tour-expand" aria-label="Enter fullscreen" title="Fullscreen" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/>
+        </svg>
+      </button>
+    </div>
+    <p id="tour-error" role="status" hidden>Unable to play this tour. <a>Open the video directly</a></p>
+  </div>
 </section>
 
 <section id="small-objects" aria-labelledby="small-objects-title">
@@ -628,18 +666,7 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
 </div>
 <footer>Splagent &middot; project page</footer>
 
-<script>
-(function(){
-  var tabs=document.querySelectorAll('#tdtabs .tab'),imgs=document.querySelectorAll('#tdgrid img');
-  var cache=[];
-  function show(c){
-    tabs.forEach(function(t){t.setAttribute('aria-selected',t.dataset.case===c?'true':'false')});
-    imgs.forEach(function(im){im.src='assets/topdown_case'+c+'_'+im.dataset.k+'.jpg'});
-  }
-  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.case)})});
-  ['5','6','2','7'].forEach(function(c){['3dgs','without','lra','ours'].forEach(function(k){var i=new Image();i.src='assets/topdown_case'+c+'_'+k+'.jpg';cache.push(i)})});
-})();
-</script>
+
 
 
 
