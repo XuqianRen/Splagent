@@ -104,15 +104,28 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
 .plegend a{margin-left:auto}
 @media(max-width:760px){.pflow{flex-wrap:wrap}.psts{grid-template-columns:1fr 1fr;order:3;flex-basis:100%}.parr{display:none}.ppanel{grid-template-columns:1fr}.pside{flex-direction:row}.pside img{max-width:220px}}
 @media (prefers-reduced-motion: reduce){.nd,.dt,.cn,.fb{animation:none;opacity:1;transform:none}}
+/* mesh load gate */
+.mvdet>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:2px 0}
+.mvdet>summary::-webkit-details-marker{display:none}
+.mvdet>summary .eyebrow{grid-column:1;display:block}
+.mvdet>summary .mvh{grid-column:1;font-size:28px;font-weight:700;line-height:1.25}
+.mvdet>summary .mvhint{grid-column:2;grid-row:1/3;align-self:center;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card)}
+.mvdet>summary .mvhint:after{content:" \25BE"}
+.mvdet[open]>summary .mvhint:after{content:" \25B4"}
+.mvdet[open]>summary .mvhint{font-size:0}.mvdet[open]>summary .mvhint:before{content:"Collapse";font-size:14px}
+.mvdet>summary:hover .mvhint{border-color:var(--accent);color:var(--accent)}
+.mvdet[open]>summary{margin-bottom:10px}
+.mvbox{position:relative;width:100%;height:min(70vh,640px);background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mvgate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at 50% 40%,var(--accent-soft),var(--card) 70%);transition:opacity .3s}
+.mvgate small{color:var(--muted);font-size:13px}
+.mvbtn{font:inherit;font-size:16px;font-weight:600;border:0;border-radius:999px;padding:13px 26px;background:var(--fg);color:var(--bg);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .15s}
+.mvbtn:hover{transform:translateY(-2px)}.mvbtn span{font-weight:400;opacity:.75;font-size:14px}
+.mvprog{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;font-size:13px;color:var(--muted);background:linear-gradient(transparent,var(--card) 60%)}
+.mvprog i{display:block;height:3px;width:0;background:var(--accent);border-radius:3px;margin-bottom:6px;transition:width .2s}
+.mvgate.off{opacity:0;pointer-events:none}
 </style>
 <script data-goatcounter="https://seriana.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
-<!-- Splagent 03-04 assets -->
-<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css">
-<script defer src="assets/splagent-0304-434de5543a88/comparison.js"></script>
-<script defer src="assets/splagent-0304-434de5543a88/search.js"></script>
-<script defer src="assets/splagent-0304-434de5543a88/studio.js"></script>
-<!-- /Splagent 03-04 assets -->
 </head>
 <body>
 <div class="wrap">
@@ -304,248 +317,30 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
   <div class="grid g4" id="tdgrid"><figure><img data-k="3dgs" src="assets/topdown_case5_3dgs.jpg" alt="Input 3DGS"><figcaption>Input 3DGS</figcaption></figure><figure><img data-k="without" src="assets/topdown_case5_without.jpg" alt="GPT-6 Astra"><figcaption>GPT-6 Astra</figcaption></figure><figure><img data-k="lra" src="assets/topdown_case5_lra.jpg" alt="LiteReality-Agent"><figcaption>LiteReality-Agent</figcaption></figure><figure><img data-k="ours" src="assets/topdown_case5_ours.jpg" alt="Ours"><figcaption>Ours</figcaption></figure></div>
 </section>
 
-<section id="small-objects" aria-labelledby="small-objects-title">
-  <div class="sp-section-heading">
-    <div class="eyebrow">03 &middot; SMALL OBJECT COMPARISON</div>
-    <a class="sp-jump" href="#meshes">Editable scenes <span aria-hidden="true">↓</span></a>
+<section id="meshes">
+  <details class="mvdet">
+    <summary>
+      <span class="eyebrow">03 &middot; EDITABLE SCENES</span>
+      <span class="mvh">Interactive meshes</span>
+      <span class="mvhint">Click to expand</span>
+    </summary>
+  <p style="color:var(--muted);font-size:15px">Textured meshes exported from our final scenes. Drag to rotate, scroll to zoom. Each object is a separate asset.</p>
+  <div class="mvbox" id="mvbox">
+    <model-viewer id="mv" camera-controls touch-action="pan-y" shadow-intensity="0.6" exposure="1.1" interaction-prompt="auto" style="width:100%;height:100%;background:transparent" alt="Reconstructed indoor scene mesh"></model-viewer>
+    <div class="mvgate" id="mvgate">
+      <button class="mvbtn" id="mvload" type="button">Load interactive mesh <span>&middot; ScanNet++ scene &middot; ~101&nbsp;MB</span></button>
+      <small>Not loaded by default to keep this page fast.</small>
+    </div>
+    <div class="mvprog" id="mvprog" hidden><i id="mvbar"></i><span id="mvtxt">Loading 0%</span></div>
   </div>
-  <h2 id="small-objects-title">How does Splagent find small objects?</h2>
-  <p class="kf-intro">A vision-language model (VLM) lists and locates <strong>each visible object in each 2D keyframe</strong>, from the dining table to the glass on top. A second pass checks full-resolution close-ups for small items. Splagent then uses the 3D Gaussian scene to match repeated observations across views.</p>
-  <div id="kf-demo" role="group" aria-label="Interactive keyframe search" aria-describedby="kf-note">
-    <div class="kf-toolbar">
-      <div id="kf-frames" role="group" aria-label="Choose a keyframe">
-        <button type="button" aria-pressed="true">All frames</button>
-        <button type="button" aria-label="Keyframe 01, TV area" aria-pressed="false">01</button>
-        <button type="button" aria-label="Keyframe 02, sideboard" aria-pressed="false">02</button>
-        <button type="button" aria-label="Keyframe 03, bedroom" aria-pressed="false">03</button>
-        <button type="button" aria-label="Keyframe 04, dining area" aria-pressed="false">04</button>
-      </div>
-      <div class="kf-actions">
-        <button type="button" id="kf-labels" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/><rect x="7" y="7" width="6" height="6" rx="1"/></svg>Labels</button>
-        <button type="button" id="kf-replay"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>Replay</button>
-      </div>
-    </div>
-    <div class="kf-layout">
-      <div class="kf-stage">
-        <canvas id="kf-board" width="2160" height="1344" role="img" aria-label="Four indoor keyframes. Use the frame and object buttons to inspect the images.">Choose an object in the list to inspect its keyframe.</canvas>
-      </div>
-      <div class="kf-panel">
-        <div class="kf-heading">
-          <div><h3>Object labels</h3><span id="kf-count" role="status"></span></div>
-          <button type="button" id="kf-character" title="Replay keyframe search" aria-label="Replay the robot’s keyframe search">
-            <canvas id="kf-scout" width="220" height="220" aria-hidden="true"></canvas>
-          </button>
-        </div>
-        <label class="kf-field">
-          <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg>
-          <input type="search" id="kf-search" placeholder="Find an object" aria-label="Filter object labels" autocomplete="off">
-        </label>
-        <div id="kf-list" role="group" aria-label="Objects by keyframe"></div>
-      </div>
-    </div>
-    <div class="kf-hint" id="kf-hint">Choose a keyframe or search for an object.</div>
-    <img id="kf-mascot" src="assets/splagent-0304-434de5543a88/img-8fe1ad743bc56d072a7f.webp" alt="" hidden>
-    <div id="kf-images" hidden>
-      <img src="assets/splagent-0304-434de5543a88/img-3200beed35adc3fc22e9.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-5c497030b5aa445a90a8.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-23c7eb881aea55c51cdb.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-25dcac92d4494fcfe7b4.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-19de2e970ccb86ffc52a.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-5fc7cb86056e1f4983c9.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-62c120d114bf0c765a3d.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-98c558bf5f51560e6d8c.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-b454bc76095dc519a32a.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-531a9bf632519b966bd3.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-df54c7c71ed28c0b7ecc.jpg" alt="">
-      <img src="assets/splagent-0304-434de5543a88/img-92644a7cf84ba6845ffd.jpg" alt="">
-    </div>
-    <noscript>Enable JavaScript to explore the keyframes.</noscript>
-  </div>
-  <p id="kf-note">Interactive illustration using frames from the project demo. Boxes were drawn by hand. Counts refer to 2D observations, so the same object can appear in several frames.</p>
-
-  <figure id="so-comparison" aria-labelledby="so-caption">
-    <figcaption id="so-caption">Follow the highlighted objects from the full view to a close-up. Each row uses the same camera and crop across all methods.</figcaption>
-    <table aria-label="Five small-object reconstruction comparisons">
-      <thead>
-        <tr><th scope="col">RGB input</th><th scope="col">Splagent</th><th scope="col">ShapeR</th><th scope="col">WorldSculpt</th><th scope="col">Fire3D</th><th scope="col">LiteReality</th><th scope="col">LiteReality-Agent</th></tr>
-      </thead>
-      <tbody>
-        <tr data-scene="dining">
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-6d5b605d1621b68fe9f4.jpg" alt="RGB input · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-2ca326e0748a5e9d20c2.jpg" alt="Splagent · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-e511745c5130c10d2519.jpg" alt="ShapeR · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-9548d8bfe6d9c90b9753.jpg" alt="WorldSculpt · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-e910e7f194f463e917c3.jpg" alt="Fire3D · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-6abfa613123883b9db64.jpg" alt="LiteReality · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-1aa0fdad6508b9726358.jpg" alt="LiteReality-Agent · Carafe and glass on a dining table"></div></td>
-        </tr>
-        <tr data-scene="desk">
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-57c352ce55c3dfe5b41a.jpg" alt="RGB input · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-0746c63c557b9ab452e9.jpg" alt="Splagent · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-6266f979cc6a190942d7.jpg" alt="ShapeR · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-32d9242e0ad475984350.jpg" alt="WorldSculpt · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-aa9f78e4cc4221b87f17.jpg" alt="Fire3D · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-0553b7b5daf0f153051d.jpg" alt="LiteReality · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-049472a56ee757db87f2.jpg" alt="LiteReality-Agent · Bottle, tablet and notebook on a blue desk"></div></td>
-        </tr>
-        <tr data-scene="stationery">
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-fbc8b248dc07f51edc10.jpg" alt="RGB input · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-5961bcdd8859149851ab.jpg" alt="Splagent · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-8b6385cefde7b25786f4.jpg" alt="ShapeR · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-7b1d2e6fdb5bbe7b4d7a.jpg" alt="WorldSculpt · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-fcf3bdd21660e2d7a2e5.jpg" alt="Fire3D · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-56f2b4d446435c76c0e5.jpg" alt="LiteReality · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-a9d924ba0e49af936cfa.jpg" alt="LiteReality-Agent · Pens, scissors, sponge and small toys"></div></td>
-        </tr>
-        <tr data-scene="shelf">
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-37236221fa5ac78c1e53.jpg" alt="RGB input · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-aa6fd407f3829cfb88b7.jpg" alt="Splagent · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-5207f5301f2bced0e2b8.jpg" alt="ShapeR · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-1a462e6410168892b9b3.jpg" alt="WorldSculpt · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-97dd05928e4ba3f1584b.jpg" alt="Fire3D · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-a973b8ae7d13bbf80156.jpg" alt="LiteReality · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-60d330eda36c67341934.jpg" alt="LiteReality-Agent · Box on a shelf"></div></td>
-        </tr>
-        <tr data-scene="console">
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-7bc5a9e9d510f1912f93.jpg" alt="RGB input · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-4afed3543d117e7f5a38.jpg" alt="Splagent · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-8f24b3058bba01a21893.jpg" alt="ShapeR · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-0579c7b2ed062e7ae893.jpg" alt="WorldSculpt · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-771edd07d29a2029da39.jpg" alt="Fire3D · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-3fc7c4cf4d31bbe56c1e.jpg" alt="LiteReality · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-ea94ddb73a099d7ebef5.jpg" alt="LiteReality-Agent · Router, power strip and plant pots below a TV"></div></td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="so-tools" hidden>
-      <button id="so-play" type="button" aria-label="Play comparison" title="Play comparison">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4L20 12 6 20Z"/></svg>
-      </button>
-      <input id="so-time" aria-label="Comparison timeline" type="range" min="0" max="1120" value="0">
-      <div class="so-views" role="group" aria-label="Pause at a view">
-        <button type="button" data-time="0" aria-pressed="true">Overview</button>
-        <button type="button" data-time="3.1" aria-pressed="false">Focus</button>
-        <button type="button" data-time="5.6" aria-pressed="false">Close-up</button>
-      </div>
-      <select id="so-method" aria-label="Choose a comparison method">
-        <option value="all">All methods</option>
-        <option value="2">ShapeR</option><option value="3">WorldSculpt</option>
-        <option value="4">Fire3D</option><option value="5">LiteReality</option>
-        <option value="6">LiteReality-Agent</option>
-      </select>
-      <button id="so-expand" type="button" title="Full screen" aria-label="Full screen" hidden>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
-      </button>
-    </div>
-  </figure>
-</section>
-
-<section id="meshes" aria-labelledby="meshes-title">
-  <div class="sp-section-heading">
-    <div class="eyebrow">04 &middot; EDITABLE SCENES</div>
-    <a class="sp-jump" href="#small-objects">Small object comparison <span aria-hidden="true">↑</span></a>
-  </div>
-  <h2 id="meshes-title">Make the room your own</h2>
-  <p class="ed-lead">Try a room style, then select an object to change its material or position. Double-click to look closer.</p>
-  <div id="ed-studio" data-src="assets/splagent-0304-434de5543a88/apartment.js" aria-label="Interactive 3D room editor" aria-busy="true">
-    <div class="ed-row ed-top">
-      <div class="ed-views" aria-label="Camera views" role="group">
-        <button data-view="apartment" aria-pressed="true">Overview</button>
-        <button data-view="dining" aria-pressed="false">Dining</button>
-        <button data-view="tabletop" aria-pressed="false">Tabletop</button>
-        <button data-view="living" aria-pressed="false">Living room</button>
-        <button data-view="bedroom" aria-pressed="false">Bedroom</button>
-      </div>
-      <div class="ed-modes" role="group" aria-label="Drag controls">
-        <button data-act="orbit" aria-pressed="true" title="Orbit around the scene or a focused object"><i data-icon="orbit"></i>Orbit</button>
-        <button data-act="pan" aria-pressed="false" title="Move the camera sideways or vertically"><i data-icon="pan"></i>Pan</button>
-        <button data-act="move" aria-pressed="false" title="Drag an object to reposition it"><i data-icon="move"></i>Move</button>
-      </div>
-      <div class="ed-history">
-        <button data-act="undo" aria-label="Undo last edit" title="Undo (Ctrl or Cmd + Z)" disabled><i data-icon="undo"></i><span>Undo</span></button>
-        <button data-act="reset" aria-label="Reset scene" title="Restore the original scene"><i data-icon="reset"></i><span>Reset</span></button>
-      </div>
-    </div>
-    <div class="ed-stage">
-      <canvas class="ed-world" tabindex="0" aria-label="3D apartment. Drag anywhere to orbit. Right-drag to pan. Double-click to focus. Switch to Move to drag objects."></canvas>
-      <canvas class="ed-effects" aria-hidden="true"></canvas>
-      <div class="ed-vtools">
-        <button data-act="full" title="Full screen" aria-label="Toggle full screen"><i data-icon="full"></i></button>
-        <button data-act="home" title="Restore this view" aria-label="Restore this view"><i data-icon="home"></i></button>
-        <button data-act="left" title="Orbit left 30°" aria-label="Orbit left 30 degrees"><i data-icon="left"></i></button>
-        <button data-act="right" title="Orbit right 30°" aria-label="Orbit right 30 degrees"><i data-icon="right"></i></button>
-        <button data-act="in" title="Zoom in" aria-label="Zoom in"><i data-icon="plus"></i></button>
-        <button data-act="out" title="Zoom out" aria-label="Zoom out"><i data-icon="minus"></i></button>
-      </div>
-      <label class="ed-carry" hidden><input type="checkbox" id="ed-carry">Move tableware with table</label>
-      <div class="ed-loader" role="status">Preparing the room&hellip;</div>
-      <div class="ed-note" role="status" aria-live="polite"></div>
-    </div>
-    <div class="ed-styles">
-      <div class="ed-style-head"><strong>Room styles</strong><span class="ed-style-note" role="status"></span></div>
-      <div class="ed-presets" role="group" aria-label="Room styles"></div>
-    </div>
-    <div class="ed-parts ed-bedparts" hidden>
-      <strong>Bedside storage</strong>
-      <button data-act="drawer">Open drawer</button>
-      <button data-act="upper">Pull out upper basket</button>
-      <button data-act="lower">Pull out lower basket</button>
-    </div>
-    <div class="ed-parts ed-sofaparts" hidden>
-      <strong>Sofa cushions</strong>
-      <button data-act="cushion1">Cushion 1</button>
-      <button data-act="cushion2">Cushion 2</button>
-      <button data-act="reveal">Hide sofa temporarily</button>
-      <small hidden>The sofa is hidden to reveal the separate cushion meshes.</small>
-    </div>
-    <div class="ed-row ed-tools">
-      <label class="ed-selection"><i data-icon="cube"></i><select aria-label="Choose an object"></select></label>
-      <div class="ed-rotate" role="group" aria-label="Object rotation">
-        <label for="ed-yaw"><i data-icon="turn"></i>Rotate</label>
-        <input id="ed-yaw" type="range" min="0" max="360" step="1" value="0" aria-label="Rotation in degrees">
-        <label class="ed-angle"><input id="ed-deg" type="number" step="0.1" value="0" inputmode="decimal" aria-label="Exact angle in degrees"><span>°</span></label>
-        <button data-act="zero" title="Reset rotation" aria-label="Reset rotation to zero"><i data-icon="reset"></i></button>
-      </div>
-      <div class="ed-actions">
-        <button data-act="focus" title="Center the camera on this object"><i data-icon="focus"></i>Focus</button>
-        <button data-act="copy"><i data-icon="copy"></i>Duplicate</button>
-        <button data-act="hide"><i data-icon="hide"></i><span>Hide</span></button>
-      </div>
-    </div>
-    <div class="ed-materials">
-      <div class="ed-mhead">
-        <strong>Materials</strong>
-        <select id="ed-target" aria-label="Apply material to">
-          <option value="floor">Floor</option>
-          <option value="object">Selected object</option>
-          <option value="seating">Seating</option>
-          <option value="cabinets">Cabinetry</option>
-          <option value="bedding">Bedding</option>
-          <option value="tables">Tables</option>
-          <option value="rugs">Rugs</option>
-          <option value="curtains">Curtains</option>
-        </select>
-        <label class="ed-file" title="Import a base color image or a Blender material with a packed color map"><i data-icon="plus"></i>Import<input id="ed-file" type="file" accept=".blend,.png,.jpg,.jpeg,.webp" multiple aria-label="Import local textures or BlenderKit materials"></label>
-      </div>
-      <div class="ed-protected" hidden>Glass keeps its original transparency. Select an opaque surface to change its finish.</div>
-      <div class="ed-swatches" role="group" aria-label="Material library"></div>
-      <div class="ed-looks"><strong>Quick palettes</strong><div class="ed-mixes" role="group" aria-label="Quick palettes"></div></div>
-      <div class="ed-fileinfo" role="status">Import a color map from an image or a .blend file. Files stay in this tab.</div>
-    </div>
-    <div class="ed-try">
-      <div class="ed-prompt"><img width="58" height="58" src="assets/splagent-0304-434de5543a88/img-8fe1ad743bc56d072a7f.webp" loading="lazy" alt="">Try an edit</div>
-      <button data-act="chair"><i data-icon="chair"></i><span>Pull out a chair</span></button>
-      <button data-act="jug"><i data-icon="jug"></i><span>Move the carafe</span></button>
-      <button data-act="glass"><i data-icon="glass"></i>Add a glass</button>
-    </div>
-    <div class="ed-help">Drag to orbit &middot; Right-drag or Shift-drag to pan &middot; Scroll or pinch to zoom &middot; Select Move to drag furniture</div>
-  </div>
+  </details>
 </section>
 
 
 </div>
 <footer>Splagent &middot; project page</footer>
 
+<script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 <script>
 (function(){
   var tabs=document.querySelectorAll('#tdtabs .tab'),imgs=document.querySelectorAll('#tdgrid img');
@@ -556,6 +351,16 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.case)})});
   ['5','6','2','7'].forEach(function(c){['3dgs','without','lra','ours'].forEach(function(k){var i=new Image();i.src='assets/topdown_case'+c+'_'+k+'.jpg';cache.push(i)})});
+})();
+(function(){
+  var mv=document.getElementById('mv'),gate=document.getElementById('mvgate'),pr=document.getElementById('mvprog'),bar=document.getElementById('mvbar'),tx=document.getElementById('mvtxt');
+  document.getElementById('mvload').addEventListener('click',function(){
+    gate.classList.add('off');pr.hidden=false;
+    mv.addEventListener('progress',function(e){var p=Math.round((e.detail.totalProgress||0)*100);bar.style.width=p+'%';tx.textContent='Loading '+p+'%'});
+    mv.addEventListener('load',function(){pr.hidden=true},{once:true});
+    mv.addEventListener('error',function(){tx.textContent='Failed to load the mesh.';gate.classList.remove('off')},{once:true});
+    mv.src='assets/mesh/scannetpp_2a1b555966.glb?v=11';
+  });
 })();
 </script>
 
