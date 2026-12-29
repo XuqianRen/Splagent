@@ -9,6 +9,9 @@
   const time = player.querySelector('output');
   const expand = player.querySelector('#tour-expand');
   const error = player.querySelector('#tour-error');
+  const reel = document.querySelector('#tour-reel');
+  const fullVideo = reel.querySelector('video');
+  const playAll = document.querySelector('#tour-all');
   const fps = 24;
   let scene = tabs[0], inView = false, paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let animation;
@@ -20,8 +23,9 @@
   // Each MP4 is a strip of four matched views. One decoder keeps every panel on the same frame.
   function draw() {
     if (video.readyState < 2) return;
-    const size = video.videoHeight;
-    panels.forEach((ctx, i) => ctx.drawImage(video, i * size, 0, size, size, 0, 0, 384, 384));
+    const width = video.videoWidth / panels.length;
+    const height = video.videoHeight;
+    panels.forEach((ctx, i) => ctx.drawImage(video, i * width, 0, width, height, 0, 0, width, height));
     seek.value = Math.floor(video.currentTime * fps);
     time.textContent = clock(video.currentTime) + ' / ' + clock(Math.ceil(video.duration));
     seek.setAttribute('aria-valuetext', time.textContent);
@@ -42,11 +46,10 @@
   }
 
   function updatePlayback() {
-    if (!inView || document.hidden) return video.pause();
+    if (reel.open || !inView || document.hidden) return video.pause();
     const src = 'assets/room-tours/' + scene.dataset.tour + '.mp4';
     if (video.getAttribute('src') !== src) {
       video.pause();
-      panels.forEach(ctx => ctx.clearRect(0, 0, 384, 384));
       error.hidden = true;
       error.querySelector('a').href = src;
       seek.disabled = true;
@@ -63,6 +66,16 @@
     tab.addEventListener('click', () => {
       if (scene === tab) return;
       scene = tab;
+      if (tab.parentElement.scrollWidth > tab.parentElement.clientWidth) {
+        tab.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      }
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      panels.forEach(({canvas}) => {
+        canvas.width = 384;
+        canvas.height = tab.hasAttribute('data-wide') ? 216 : 384;
+      });
       tabs.forEach(t => t.setAttribute('aria-pressed', t === tab));
       layouts.forEach(img => {
         img.src = 'assets/topdown_case' + scene.dataset.case + '_' + img.dataset.k + '.jpg';
@@ -72,6 +85,10 @@
   }
 
   video.addEventListener('loadedmetadata', () => {
+    for (const {canvas} of panels) {
+      canvas.width = video.videoWidth / panels.length;
+      canvas.height = video.videoHeight;
+    }
     seek.max = Math.round(video.duration * fps) - 1;
     seek.disabled = false;
   });
@@ -107,6 +124,23 @@
       expand.setAttribute('aria-label', expand.title);
     });
   }
+
+  playAll.addEventListener('click', event => {
+    if (!reel.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    video.pause();
+    reel.showModal();
+    if (!fullVideo.hasAttribute('src')) fullVideo.src = playAll.href;
+    fullVideo.play().catch(() => { /* Native controls remain available. */ });
+  });
+  reel.querySelector('button').addEventListener('click', () => reel.close());
+  reel.addEventListener('click', event => {
+    if (event.target === reel) reel.close();
+  });
+  reel.addEventListener('close', () => {
+    fullVideo.pause();
+    updatePlayback();
+  });
 
   video.muted = true;
   document.addEventListener('visibilitychange', updatePlayback);

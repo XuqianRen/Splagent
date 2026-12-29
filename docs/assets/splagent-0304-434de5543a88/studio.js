@@ -1,7 +1,8 @@
 /* Splagent / local mesh editor. All distances in metres, Y up.
    apartment.js contains indexed geometry and the original maps from
    scannetpp_2a1b555966.glb. Two dense kitchen items stream fine detail on demand. */
-(() => {
+// Each editor owns its own camera, selections and undo history.
+function createSplagentEditor(root, scene, session) {
   'use strict';
   const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -24,13 +25,14 @@
     const c=Math.cos(a),s=Math.sin(a);
     // Blend into a width-constrained framing for full-apartment views.
     const fit=mix(1.34,1.94,ease((d0-6)/4));
-    const d=d0*Math.max(1,fit*height/width);
+    const frameFit=Math.max(1,fit*height/width);
+    const d=room?d0:d0*frameFit;
     // Keep the eye on the visible side of the floor when looking up.
     const pitch=Math.max(b,Math.asin(clamp((-1.237-y)/d,-1,0)));
     const l=Math.cos(pitch),h=Math.sin(pitch);
     const right=[c,0,-s],up=[-s*h,l,-c*h],forward=[-s*l,-h,-c*l];
     const eye=[x-d*forward[0],y-d*forward[1],z-d*forward[2]];
-    const k=height*.5/Math.tan(21*rad);
+    const k=height*.5/Math.tan(21*rad)/(room?frameFit:1);
     function project(x,y,z) {
       const v=[x-eye[0], y-eye[1], z-eye[2]], q=dot(v,forward);
       return [width*.5+dot(v,right)*k/q,height*.5-dot(v,up)*k/q,q];
@@ -43,14 +45,39 @@
     }
     return {eye,right,up,forward,k,width,height,project,plane};
   }
+  // The standalone preview carries the same data in inert JSON blocks.
+  async function asset(path,read){
+    const block=document.getElementById('splagent-'+path);
+    if(block)return JSON.parse(block.textContent);
+    const tag=document.createElement('script');
+    tag.src=root.dataset.src.replace('apartment.js',path);
+    const unavailable=()=>new Error('Cannot read '+path+'. '+(location.protocol==='file:'?
+      'Open the single-file preview or extract the entire ZIP before opening index.html.':
+      'Check your connection and retry.'));
+    try{
+      await new Promise((ok,fail)=>{
+        tag.onload=ok;tag.onerror=()=>fail(unavailable());document.head.appendChild(tag);
+      });
+      const value=read(tag);
+      if(!value)throw unavailable();
+      return value;
+    }finally{tag.remove();}
+  }
+  let fallback;
   async function inflate(data){
     const raw=atob(data),compressed=new Uint8Array(raw.length);
     for(let i=0;i<raw.length;i++)compressed[i]=raw.charCodeAt(i);
-    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    if(!fallback&&typeof DecompressionStream==='function'){
+      try{
+        const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      }catch(error){console.warn('Retrying mesh decompression in JavaScript',error);}
+    }
+    fallback??=window.fflate||asset('fflate-0.8.2.js',()=>window.fflate);
+    return (await fallback).unzlibSync(compressed);
   }
   function unpackParts(bytes,parts){
-    return parts.map(([offset,count,ni,tex,glass,alpha,rough,metal,lo,span])=>{
+    return parts.map(([offset,count,ni,tex,glass,alpha,rough,metal,lo,span,uvRange,keepOriginal])=>{
       // Byte planes and delta-coded indices. Coordinates are local to each
       // primitive's bounds so small objects retain sub-millimetre detail.
       const v=new Float32Array(count*11),q=new Uint8Array(16),idx=new Uint16Array(ni);
@@ -64,6 +91,10 @@
         }
         v[a+9]=(q[12]+256*q[13])/65535;v[a+10]=(q[14]+256*q[15])/65535;
       }
+      if(uvRange)for(let k=0;k<v.length;k+=11){
+        v[k+9]=uvRange[0]+uvRange[2]*v[k+9];
+        v[k+10]=uvRange[1]+uvRange[3]*v[k+10];
+      }
       let j=offset+16*count,previous=0;
       for(let i=0;i<ni;i++){
         let n=bytes[j++];
@@ -75,7 +106,7 @@
         if(previous<0||previous>=count||j>bytes.length)throw Error('Damaged mesh buffer');
         idx[i]=previous;
       }
-      return {v,idx,tex,glass,alpha,rough,metal};
+      return {v,idx,tex,glass,alpha,rough,metal,keepOriginal,repeat:!!uvRange};
     });
   }
   async function unpack(file,progress){
@@ -93,15 +124,9 @@
     }
     return shapes;
   }
-  async function loadFineMesh(file,s,src){
+  async function loadFineMesh(file,s){
     const key='detail'+s.id;
-    if(!file[key]){
-      await new Promise((ok,fail)=>{
-        const tag=document.createElement('script');
-        tag.src=src.replace('apartment.js','detail-'+s.id+'.js');
-        tag.onload=ok;tag.onerror=fail;document.head.appendChild(tag);
-      });
-    }
+    if(!file[key])file[key]=await asset('detail-'+s.id+'.js',()=>file[key]);
     const {parts,data}=file[key],batches=unpackParts(await inflate(data),parts);
     if(batches.reduce((n,b)=>n+b.idx.length,0)!==s.triangles*3)throw Error('Incomplete detail mesh');
     s.fine=batches;
@@ -148,6 +173,7 @@
   const sectionsById=new Map();
   for(const [section,ids] of sections)for(const id of ids)sectionsById.set(id,section);
   function nameOf(s){
+    if(s.title)return s.title;
     if(movable[s.id])return movable[s.id];
     const m=/^lay_(.+)_(.+)$/.exec(s.name);
     return m?(names[m[1]]||'Fixture')+' '+m[2]:sectionsById.get(s.id)+' item '+(s.id+1);
@@ -179,7 +205,7 @@
     const draws=[];
     for(const o of items){
       if(o.hidden)continue;
-      if(overview&&selected!==o.id&&(o.src===113||o.src===169))continue;
+      if(overview&&selected!==o.id&&(o.src===113||o.src===169||shapes[o.src].overhead))continue;
       const s=shapes[o.src], t=trans(o,s);
       draws.push({s,t,o,key:o.label?o.id:null,active:o.id===selected});
     }
@@ -196,7 +222,8 @@
       return [p.x+ca*u+sa*v,p.z-sa*u+ca*v];
     }
     const w=(s.w*c+s.d*l)/2,d=(s.d*c+s.w*l)/2;
-    return [clamp(x,-4.86+w,4.86-w),clamp(z,-3.23+d,3.40-d)];
+    const [left,,back,right,,front]=room?.bounds||[-4.86,0,-3.23,4.86,0,3.40];
+    return [clamp(x,left+w,right-w),clamp(z,back+d,front-d)];
   }
   function transformGroup(items,saved,id,x,z,yaw,lift) {
     const base=get(saved,id),a=yaw-base.a,c=Math.cos(a),l=Math.sin(a);
@@ -653,7 +680,7 @@
                 const z=u*p[a+2]+w*p[b+2]+h*p[c+2];
                 if(z<=depth[q])continue;
                 depth[q]=z;ids[q]=key??-1;
-                surfaces[q]=s.id===176?1:(o.id===57||s.id===132)?2:0;
+                surfaces[q]=s.id===176?(batch.keepOriginal?0:1):(o.id===57||s.id===132)?2:0;
                 if(glass){
                   shadeGlass(pix,bg,q,x,y,W,H,kx,ky,R,U,F,
                     u*p[a+3]+w*p[b+3]+h*p[c+3],u*p[a+4]+w*p[b+4]+h*p[c+4],u*p[a+5]+w*p[b+5]+h*p[c+5],
@@ -663,7 +690,7 @@
                 let sample=0;
                 if(img){
                   let tu=(u*p[a+6]+w*p[b+6]+h*p[c+6])/z,tv=(u*p[a+7]+w*p[b+7]+h*p[c+7])/z;
-                  if(tile){tu-=Math.floor(tu);tv-=Math.floor(tv);}
+                  if(tile||batch.repeat){tu-=Math.floor(tu);tv-=Math.floor(tv);}
                   sample=4*(Math.min(img.height-1,Math.max(0,tv*img.height|0))*img.width+Math.min(img.width-1,Math.max(0,tu*img.width|0)));
                 }
                 for(let k=0;k<3;k++)pix[q*4+k]=(u*p[a+3+k]+w*p[b+3+k]+h*p[c+3+k])*(img&&!glass?img.data[sample+k]:255);
@@ -675,14 +702,14 @@
       // Project a soft footprint onto the floor or tabletop, leaving foreground
       // objects untouched. WebGL uses the scene's actual geometry for shadows.
       for(const {o,s} of draws){
-        if(!o.label||o.src===126||o.src===132||(o.parent===null&&s.box[1]>-1.11))continue;
+        if(!o.label||s.role===126||s.role===168||o.src===126||o.src===132||(o.parent===null&&s.box[1]>-1.11))continue;
         const surface=o.parent===null?1:2;
         const gap=Math.max(0,o.lift+(o.elevation||0)),y=s.box[1]+(o.supportY||0),spread=1+gap*1.5;
         const [cx,cy,cz]=cam.project(o.x,y,o.z);
         if(cz<.05)continue;
         const w=Math.min(W,Math.max(3,Math.max(s.w,s.d)*kx*spread*.83/cz));
         const h=Math.min(H,w*Math.max(.2,Math.abs(F[1])));
-        const alpha=.32/(1+gap*6);
+        const alpha=(room ? .155 : .32)/(1+gap*6);
         for(let v=Math.max(0,Math.floor(cy-h));v<Math.min(H,cy+h);v++)
           for(let u=Math.max(0,Math.floor(cx-w));u<Math.min(W,cx+w);u++){
             const q=v*W+u;if(surfaces[q]!==surface)continue;
@@ -1036,8 +1063,7 @@
   }
 
   // Controls
-  const root=document.getElementById('ed-studio');
-  if(!root)return;
+  let room=null;
   const $=s=>root.querySelector(s),btn=a=>$('[data-act="'+a+'"]');
   const icons={
     orbit:'M4 10Q7 6 14 7Q22 8 22 12Q22 17 12 17Q2 17 2 12M4 5v5h5M12 3v2m0 14v2M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -1075,14 +1101,45 @@
     return context.getImageData(0,0,img.width,img.height);
   }
   async function load(){
-    if(!window.SplagentApartment)await new Promise((ok,fail)=>{
-      const tag=document.createElement('script');tag.src=root.dataset.src;
-      tag.onload=ok;tag.onerror=fail;document.head.appendChild(tag);
-    });
-    const data=window.SplagentApartment;
+    const primary=scene==='scannet-01';
+    const data=primary
+      ? (window.SplagentApartment??=await asset('apartment.js',()=>window.SplagentApartment))
+      : await asset('rooms/'+scene+'.js',tag=>tag.roomData);
+    if(!root.isConnected)return;
+    room=data.room;
     const [shapes,images]=await Promise.all([unpack(data,p=>{loader.textContent='Preparing the room · '+Math.round(p*100)+'%';}),Promise.all(data.textures.map(async src=>{
       const img=new Image();img.src='data:image/jpeg;base64,'+src;await img.decode();return img;
     }))]);
+    if(!root.isConnected)return;
+    if(room){
+      // Original apartment actions use fixed IDs 0–179. Keep the floor at
+      // 176, and allocate a separate ID range for the other rooms' objects.
+      const objects=shapes.splice(0);
+      const shell=objects.shift();
+      if(shell.name!=='room_shell')throw Error('Missing room shell');
+      shell.id=176;shapes[shell.id]=shell;room.bounds=shell.box;
+      sections.length=0;sectionsById.clear();
+      const groups={Furniture:[],Objects:[],Fixtures:[]};
+      for(const s of objects){
+        const [title,role,category,overhead]=room.meta[s.id];
+        s.title=title;s.role=role;s.overhead=overhead;
+        s.id+=200;shapes[s.id]=s;
+        groups[category].push(s.id);sectionsById.set(s.id,category);
+      }
+      sections.push(...Object.entries(groups));
+      Object.assign(presets,room.views);
+      $('.ed-try').hidden=true;
+      const views=$('.ed-views');
+      for(const button of views.children)button.hidden=true;
+      for(const key of Object.keys(room.views)){
+        let button=views.querySelector('[data-view="'+key+'"]');
+        if(!button){
+          button=document.createElement('button');button.dataset.view=key;
+          button.textContent=({living:'Living room',kitchen:'Kitchen'})[key];
+        }
+        button.hidden=false;views.appendChild(button);
+      }
+    }
     let engine,fast=false;
     try{
       const gl=canvas.getContext('webgl2',{alpha:true,stencil:true,antialias:true,preserveDrawingBuffer:true});
@@ -1096,11 +1153,11 @@
     mount(shapes,engine,fast);
   }
   function mount(shapes,engine,fast){
-    const defaults={dining:59,tabletop:129,living:82,entryway:73,bedroom:28,apartment:57};
+    const defaults=room?Object.fromEntries(Object.entries(room.defaults).map(([v,id])=>[v,id+200])):{dining:59,tabletop:129,living:82,entryway:73,bedroom:28,apartment:57};
     // Camera presets and demos refer to original IDs. Never reuse them after deletion.
     let nextItemId=shapes.length;
     let roomStyle=looks[0];
-    let items=original(shapes),selected=57,pose=presets.apartment.slice(),view='apartment',cam;
+    let items=original(shapes),selected=defaults.apartment,pose=presets.apartment.slice(),view='apartment',cam;
     let animation=null,hand=null,pinch=null,history=[],bursts=[],dirty=true,ticket=0,onscreen=true;
     let W=0,H=0,noticeTimer,mode='orbit',reveal=false;
     function setMode(next){
@@ -1287,7 +1344,7 @@
           if(s.fine)d.s={...s,batches:s.fine};
           else if(!s.loading){
             s.loading=true;
-            loadFineMesh(window.SplagentApartment,s,root.dataset.src).then(refresh).catch(err=>{
+            loadFineMesh(window.SplagentApartment,s).then(refresh).catch(err=>{
               console.warn('Detail mesh unavailable',err);
               toast('Could not load additional kitchen detail.');
               setTimeout(()=>{s.loading=false;},10000);
@@ -1439,6 +1496,7 @@
     let revision=0;
     const addTab=$('[data-library="add"]'),swapTab=$('[data-library="replace"]'),caption=$('.ed-lib-target');
     const slots=new Set([29,30,31,32,33,57,58,59,60,61,62,63,72,73,80,81,82,83,85,114]);
+    if(room)for(const s of shapes)if(s?.role&&![113,126,168].includes(s.role))slots.add(s.id);
     const fronts={29:90,30:90,31:90,32:-90,33:-90,58:180,59:90,60:90,61:-90,62:-90,63:0,73:-90,80:-130,81:180};
     const contents={29:[28,177,178,179],30:[27],31:[171,172],32:[173,174,175],72:[160],73:[102,158,161,162,163,165,166],81:[108,109],82:[110,111,115,118],83:[84,127,128],114:[112]};
     const flat=new Set(["3A-09-72", "3A-09-28", "31-09-80", "ec614d4e30-26", "17758-45", "17761-58", "17764-65", "31-09-15", "17766-36", "21-02-46", "17763-65", "17764-13", "J20_02-53", "2ab7bea148-24", "21-02-47", "2a1b555966-32", "J20_02-55", "17758-10", "17766-83"]);
@@ -1521,7 +1579,7 @@
     function styleRole(o){
       if(sofaCushion(o))return 81;
       const shape=shapes[o.src];
-      if(!shape.library)return o.src;
+      if(!shape.library)return shape.role??o.src;
       const slot=o.slot;
       // Preserve position-specific accents when swapping e.g. one dining chair for another.
       if(slot!=null&&zones[shape.zone]?.includes(slot))return slot;
@@ -1544,12 +1602,9 @@
     }
     async function readPiece(key,group){
       if(furniture.has(key))return furniture.get(key);
-      if(!window.SplagentFurniture?.[key])await new Promise((ok,fail)=>{
-        const tag=document.createElement('script');
-        tag.src=root.dataset.src.replace('apartment.js','furniture/'+key+'.js');
-        tag.onload=ok;tag.onerror=fail;document.head.appendChild(tag);
-      });
-      const file=window.SplagentFurniture[key], [s]=await unpack(file);
+      const library=window.SplagentFurniture??={};
+      const file=library[key]??=await asset('furniture/'+key+'.js',()=>library[key]);
+      const [s]=await unpack(file);
       const maps=await Promise.all(file.textures.map(async data=>{
         const img=new Image();img.src='data:image/jpeg;base64,'+data;
         await img.decode();return engine.addTexture(img);
@@ -1568,10 +1623,10 @@
         const c=Math.abs(Math.cos(a)),l=Math.abs(Math.sin(a));
         return [(shape.w*c+shape.d*l)/2,(shape.w*l+shape.d*c)/2];
       }
-      const occupied=items.filter(o=>!o.hidden&&o.label&&![126,168,164].includes(o.src)&&shapes[o.src].box[1]<-.88)
+      const occupied=items.filter(o=>!o.hidden&&o.label&&![126,168,164].includes(styleRole(o))&&shapes[o.src].box[1]<-.88)
         .map(o=>[o.x,o.z,...footprint(shapes[o.src],yawOf(o))]);
       let best=null,score=Infinity;
-      for(const [x0,z0,x1,z1,cx,cz] of [[-4.65,-3.05,-.65,1.93,-3.6,-1.3],[.55,.72,4.52,3.06,2.9,1.6]]){
+      for(const [x0,z0,x1,z1,cx,cz] of room?.areas||[[-4.65,-3.05,-.65,1.93,-3.6,-1.3],[.55,.72,4.52,3.06,2.9,1.6]]){
         for(const a of [0,Math.PI/2]){
           const [w,d]=footprint(s,a);
           for(let x=x0+w;x<=x1-w;x+=.10)for(let z=z0+d;z<=z1-d;z+=.10){
@@ -1849,9 +1904,7 @@
       if(hand||pinch)return;
       e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-150,150)*.00155));
     },{passive:false});
-    document.addEventListener('keydown',e=>{
-      if(e.key==='Escape')root.classList.remove('ed-expanded');
-    });
+
     root.addEventListener('keydown',e=>{
       if(e.key==='Escape'){
         if(hand)release(true);
@@ -1960,7 +2013,7 @@
     target.addEventListener('change',()=>{
       if(!ready())return;
       const views={floor:'apartment',seating:'living',cabinets:'dining',bedding:'bedroom',tables:'dining'};
-      if(views[target.value])setView(views[target.value],false);
+      if(views[target.value]&&(!room||room.views[views[target.value]]))setView(views[target.value],false);
       syncMaterials();
     });
     const loaded=new Map();
@@ -1989,24 +2042,67 @@
       fileInfo.textContent=notices.join(' · ');syncMaterials();
     });
 
-    new ResizeObserver(resize).observe(stage);
-    if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    const sizing=new ResizeObserver(resize);
+    sizing.observe(stage);
+    const visibility=new IntersectionObserver(([entry])=>{
       onscreen=entry.isIntersecting;if(onscreen)refresh();
-    }).observe(stage);
-    reduce.addEventListener('change',()=>{if(reduce.matches){bursts=[];finish();}refresh();});
+    });
+    visibility.observe(stage);
+    const change=()=>{if(reduce.matches){bursts=[];finish();}refresh();};
+    reduce.addEventListener('change',change);
+    // Keep an edited room intact on tab changes. Unedited rooms can be
+    // recreated from the browser cache to save GPU memory.
+    session.release=()=>{
+      if(history.length||loaded.size||catalog.hasAttribute('aria-busy'))return false;
+      visibility.disconnect();sizing.disconnect();reduce.removeEventListener('change',change);
+      clearTimeout(noticeTimer);onscreen=false;cancelAnimationFrame(ticket);
+      if(fast)canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+      return true;
+    };
     setMode('orbit');
     resize();ui();loader.hidden=true;root.setAttribute('aria-busy','false');
   }
-  function boot(){
-    load().catch(error=>{
-      console.error('Scene editor:',error);
-      loader.textContent='Could not load the 3D room. Try reloading in a recent browser.';
-    });
+  load().catch(error=>{
+    if(!root.isConnected)return;
+    console.error('Scene editor:',error);
+    session.failed=true;
+    root.removeAttribute('aria-busy');
+    root.querySelectorAll('button,select,input').forEach(el=>el.disabled=true);
+    const retry=document.createElement('button');
+    retry.type='button';retry.textContent='Retry';
+    retry.addEventListener('click',session.retry);
+    loader.textContent=error.message||'Could not open this room.';
+    loader.appendChild(retry);
+  });
+}
+
+(() => {
+  let root=document.getElementById('ed-studio');
+  if(!root)return;
+  const template=root.cloneNode(true), tabs=document.querySelectorAll('#ed-scenes button');
+  const sessions=new Map();
+  let active;
+  function show(scene){
+    if(active?.scene===scene&&!active.failed)return;
+    if(active&&(!active.release||active.release()))sessions.delete(active.scene);
+    let next=sessions.get(scene);
+    const fresh=!next;
+    if(fresh){
+      next={scene,root:active?template.cloneNode(true):root,retry:()=>show(scene)};
+      sessions.set(scene,next);
+    }
+    if(root!==next.root)root.replaceWith(next.root);
+    active=next;root=next.root;root.dataset.room=scene;
+    tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.room===scene)));
+    if(fresh)createSplagentEditor(root,scene,next);
   }
-  if('IntersectionObserver' in window){
-    const lazy=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting){lazy.disconnect();boot();}
-    },{rootMargin:'500px 0px'});
-    lazy.observe(root);
-  }else boot();
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')root.classList.remove('ed-expanded');
+  });
+  const first=tabs[0].dataset.room;
+  const lazy=new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){lazy.disconnect();if(!active)show(first);}
+  },{rootMargin:'500px 0px'});
+  lazy.observe(root);
+  tabs.forEach(tab=>tab.addEventListener('click',()=>{lazy.disconnect();show(tab.dataset.room);}));
 })();

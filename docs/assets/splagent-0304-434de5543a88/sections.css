@@ -464,3 +464,23 @@
   #ed-studio .ed-categories button{padding:5px 8px;font-size:11px}
 }
 @media(max-width:430px){#ed-studio .ed-actions button{flex-direction:column;font-size:11px;gap:3px}}
+
+#ed-scenes{margin:16px 0 20px}
+#ed-scenes [aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+#ed-scenes button:hover{border-color:var(--accent)}
+@media(max-width:680px){
+  #ed-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #ed-scenes button{font-size:13px;padding:8px 2px}
+  #ed-scenes button{white-space:normal;line-height:1.25}
+}
+
+@media(max-width:430px){
+  #ed-studio[data-room] .ed-views button{padding-inline:2px;letter-spacing:-.02em}
+}
+@media(max-width:365px){
+  #ed-studio[data-room] .ed-views{flex-wrap:wrap}
+  #ed-studio[data-room] .ed-views button{flex:1 0 auto}
+}
+
+#ed-studio .ed-loader{flex-direction:column;gap:14px;overflow-wrap:anywhere}
+#ed-studio .ed-loader button{background:var(--ed-jade);color:white;padding:8px 20px}

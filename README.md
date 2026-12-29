@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Splagent logo" width="360">
+<img src="docs/assets/logo.png" alt="Splagent logo" width="360">
 
 # Splagent: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes
 
@@ -19,7 +19,7 @@
 ## Demo
 
 <div align="center">
-<video src="assets/demo.mp4" poster="assets/demo_poster.png" controls muted loop playsinline width="95%"></video>
+<video src="docs/assets/demo.mp4" poster="docs/assets/demo_poster.png" controls muted loop playsinline width="95%"></video>
 </div>
 
 ## News
@@ -37,7 +37,7 @@ Building a scene-wide object inventory means reconciling partial observations ac
 ## Method Overview
 
 <div align="center">
-<img src="assets/overview.png" alt="Splagent pipeline" width="90%">
+<a href="https://xuqianren.github.io/Splagent/#framework">Explore the interactive pipeline</a>
 </div>
 
 1. **Scene analysis and image search.** Scene-level analysis covers room structure and large furniture, while an independent search over the source images aims for broad coverage, including a dedicated pass over full-resolution close-ups to detect small objects.

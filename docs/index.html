@@ -3,8 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splagent: 3DGS-Guided Agentic Reconstruction of Indoor Scenes</title>
+<title>Splagent: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes</title>
 <meta name="description" content="Splagent uses vision-language agents and a shared 3D Gaussian Splatting scene to discover and reconstruct indoor scenes as compositional, editable assets.">
+<link rel="canonical" href="https://xuqianren.github.io/Splagent/">
+
+<!-- Google Scholar -->
+<meta name="citation_title" content="Splagent: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes">
+<meta name="citation_author" content="Xuqian Ren">
+<meta name="citation_author" content="Hao Li">
+<meta name="citation_author" content="Yalun Dai">
+<meta name="citation_author" content="Fangzhou Hong">
+<meta name="citation_author" content="Zhaoxi Chen">
+<meta name="citation_author" content="Kim-Hui Yap">
+<meta name="citation_author" content="Juho Kannala">
+<meta name="citation_author" content="Minye Wu">
+<meta name="citation_author" content="Ziwei Liu">
+<meta name="citation_publication_date" content="2026/12/02">
+<meta name="citation_language" content="en">
+<meta name="citation_arxiv_id" content="2612.03734">
+<meta name="citation_doi" content="10.48550/arXiv.2612.03734">
+<meta name="citation_abstract_html_url" content="https://xuqianren.github.io/Splagent/">
+<meta name="citation_pdf_url" content="https://xuqianren.github.io/Splagent/Splagent.pdf">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "@id": "https://xuqianren.github.io/Splagent/#paper",
+  "url": "https://xuqianren.github.io/Splagent/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://xuqianren.github.io/Splagent/"
+  },
+  "name": "Splagent: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes",
+  "headline": "Splagent: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes",
+  "description": "Splagent uses vision-language agents and a shared 3D Gaussian Splatting scene to discover and reconstruct indoor scenes as compositional, editable assets.",
+  "inLanguage": "en",
+  "datePublished": "2026-12-02",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Xuqian Ren",
+      "url": "https://xuqianren.github.io"
+    },
+    {
+      "@type": "Person",
+      "name": "Hao Li",
+      "url": "https://lifuguan.github.io"
+    },
+    {
+      "@type": "Person",
+      "name": "Yalun Dai",
+      "url": "https://dai818.github.io"
+    },
+    {
+      "@type": "Person",
+      "name": "Fangzhou Hong",
+      "url": "https://hongfz16.github.io"
+    },
+    {
+      "@type": "Person",
+      "name": "Zhaoxi Chen",
+      "url": "https://frozenburning.github.io"
+    },
+    {
+      "@type": "Person",
+      "name": "Kim-Hui Yap"
+    },
+    {
+      "@type": "Person",
+      "name": "Juho Kannala",
+      "url": "https://users.aalto.fi/~kannalj1/"
+    },
+    {
+      "@type": "Person",
+      "name": "Minye Wu",
+      "url": "https://wuminye.github.io"
+    },
+    {
+      "@type": "Person",
+      "name": "Ziwei Liu",
+      "url": "https://liuziwei7.github.io/"
+    }
+  ],
+  "identifier": [
+    {
+      "@type": "PropertyValue",
+      "propertyID": "arXiv",
+      "value": "2612.03734"
+    },
+    {
+      "@type": "PropertyValue",
+      "propertyID": "DOI",
+      "value": "10.48550/arXiv.2612.03734"
+    }
+  ],
+  "sameAs": [
+    "https://arxiv.org/abs/2612.03734",
+    "https://doi.org/10.48550/arXiv.2612.03734"
+  ],
+  "image": "https://xuqianren.github.io/Splagent/assets/demo_poster.png",
+  "encoding": {
+    "@type": "MediaObject",
+    "contentUrl": "https://xuqianren.github.io/Splagent/Splagent.pdf",
+    "encodingFormat": "application/pdf"
+  }
+}
+</script>
 <style>
 :root{
   --bg:#ffffff; --fg:#1a1d1f; --muted:#5c6670; --line:#e3e7ea; --card:#f6f8f9;
@@ -109,14 +214,14 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
 <script data-goatcounter="https://seriana.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 <!-- Splagent 03-04 assets -->
-<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css?v=6fb7726b5d">
+<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css?v=2e031f2329">
 <script defer src="assets/splagent-0304-434de5543a88/comparison.js?v=7b9dfb5ae2"></script>
 <script defer src="assets/splagent-0304-434de5543a88/keyframes.js?v=b0443b4ad3"></script>
 <script defer src="assets/splagent-0304-434de5543a88/search.js?v=afd9d754f9"></script>
-<script defer src="assets/splagent-0304-434de5543a88/studio.js?v=44ea2ca575"></script>
+<script defer src="assets/splagent-0304-434de5543a88/studio.js?v=36f0f18d09"></script>
 <!-- /Splagent 03-04 assets -->
-<link rel="stylesheet" href="assets/room-tours/player.css">
-<script defer src="assets/room-tours/player.js"></script>
+<link rel="stylesheet" href="assets/room-tours/player.css?v=7b46579cf5">
+<script defer src="assets/room-tours/player.js?v=e986cec20c"></script>
 </head>
 <body>
 <div class="wrap">
@@ -125,8 +230,8 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
   <h1><span>Splagent</span>: 3DGS-Guided Agentic Discovery and Reconstruction of Compositional Indoor Scenes</h1>
   <div class="authors"><a href="https://xuqianren.github.io" target="_blank" rel="noopener">Xuqian Ren</a><sup>1</sup> &middot; <a href="https://lifuguan.github.io" target="_blank" rel="noopener">Hao Li</a><sup>2,3</sup> &middot; <a href="https://dai818.github.io" target="_blank" rel="noopener">Yalun Dai</a><sup>2,3</sup> &middot; <a href="https://hongfz16.github.io" target="_blank" rel="noopener">Fangzhou Hong</a><sup>2,3</sup> &middot; <a href="https://frozenburning.github.io" target="_blank" rel="noopener">Zhaoxi Chen</a><sup>2,3</sup> &middot; Kim-Hui Yap<sup>2</sup> &middot; <a href="https://users.aalto.fi/~kannalj1/" target="_blank" rel="noopener">Juho Kannala</a><sup>4,5</sup> &middot; <a href="https://wuminye.github.io" target="_blank" rel="noopener">Minye Wu</a><sup>6</sup> &middot; <a href="https://liuziwei7.github.io/" target="_blank" rel="noopener">Ziwei Liu</a><sup>2,3</sup><br><sup>1</sup>Tampere University &nbsp; <sup>2</sup>Nanyang Technological University &nbsp; <sup>3</sup>Ropedia &nbsp; <sup>4</sup>University of Oulu &nbsp; <sup>5</sup>Aalto University &nbsp; <sup>6</sup>University of Derby</div>
   <div class="btns">
-    <a class="btn" href="https://arxiv.org/pdf/2612.03734" target="_blank" rel="noopener">Paper</a>
-    <a class="btn" href="https://arxiv.org/pdf/2612.03734" target="_blank" rel="noopener">arXiv</a>
+    <a class="btn" href="Splagent.pdf" target="_blank" rel="noopener">Paper</a>
+    <a class="btn" href="https://arxiv.org/abs/2612.03734" target="_blank" rel="noopener">arXiv</a>
     <a class="btn" href="https://github.com/XuqianRen/Splagent" target="_blank" rel="noopener">Code</a>
   </div>
 </header>
@@ -143,8 +248,6 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
 .tz-th figure{margin:0;text-align:center;font-size:12.5px;color:var(--muted)}
 .tz-th figure img{width:100%;height:auto;display:block;margin:0 auto 4px;border:0;border-radius:0;background:transparent}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tz-th figure img{background:#e9edef;border-radius:10px;padding:4px;box-sizing:border-box}}
-.tz-th .cr{width:100%;border-radius:8px;background-color:#fff;border:1px solid var(--line)}
-.cr{background-image:url(assets/teaser.png);background-repeat:no-repeat}
 .tz-bars{display:flex;flex-direction:column;gap:7px}
 .tz-bar{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:8px;font-size:13px}
 .tz-bar i{display:block;height:14px;border-radius:7px;background:#8fb5a2;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
@@ -210,9 +313,6 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
 <dialog class="tz-dlg" id="tzd"><button class="x" aria-label="Close">&times;</button><div class="hd"><span class="bg" id="tzdb"></span><div><h4 id="tzdt"></h4><small id="tzds"></small></div></div><div class="flow" id="tzdf"></div><p class="note" id="tzdp"></p></dialog>
 <script>
 (function(){
-  var W=2292,H=1067;
-  function crop(el,r){el.style.aspectRatio=r[2]+'/'+r[3];el.style.backgroundSize=(W/r[2]*100)+'% auto';el.style.backgroundPosition=(W>r[2]?r[0]/(W-r[2])*100:0)+'% '+(H>r[3]?r[1]/(H-r[3])*100:0)+'%'}
-  document.querySelectorAll('#tz .cr[data-c]').forEach(function(e){crop(e,e.dataset.c.split(',').map(Number))});
   var X0=576,Y0=63,SW=1708,SH=997;
   var P=[
    {k:'a',r:[1090,75,485,260],t:'Procedural fallback',sub:'The generated asset fails the check; the procedural build passes',p:'A generated lamp comes out too wide for the photo, so the system falls back to procedural construction, which matches the observation.',
@@ -306,8 +406,12 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
   <div class="tabs" role="group" id="tdtabs" aria-label="Choose a scene for both comparisons">
     <button class="tab" type="button" data-case="5" data-tour="scannet-01" aria-pressed="true">ScanNet++ &middot; Scene 1</button>
     <button class="tab" type="button" data-case="6" data-tour="scannet-02" aria-pressed="false">ScanNet++ &middot; Scene 2</button>
+    <button class="tab" type="button" data-case="13" data-tour="scannet-03" aria-pressed="false">ScanNet++ &middot; Scene 3</button>
+    <button class="tab" type="button" data-case="14" data-wide data-tour="scannet-04" aria-pressed="false">ScanNet++ &middot; Scene 4</button>
     <button class="tab" type="button" data-case="2" data-tour="kreal-01" aria-pressed="false">KReal &middot; Scene 1</button>
     <button class="tab" type="button" data-case="7" data-tour="kreal-02" aria-pressed="false">KReal &middot; Scene 2</button>
+    <button class="tab" type="button" data-case="10" data-tour="kreal-03" aria-pressed="false">KReal &middot; Scene 3</button>
+    <button class="tab" type="button" data-case="12" data-tour="kreal-04" aria-pressed="false">KReal &middot; Scene 4</button>
   </div>
   <div class="grid g4" id="tdgrid">
     <figure><img data-k="3dgs" src="assets/topdown_case5_3dgs.jpg" alt="Input 3DGS"><figcaption>Input 3DGS</figcaption></figure>
@@ -316,8 +420,20 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
     <figure><img data-k="ours" src="assets/topdown_case5_ours.jpg" alt="Splagent"><figcaption>Splagent (Ours)</figcaption></figure>
   </div>
 
-  <h2 id="room-tours">Room Tour Comparison</h2>
-  <p>Follow the same camera path through all four reconstructions. Pause or drag the timeline to compare details.</p>
+  <div class="tour-heading">
+    <h2 id="room-tours">Room Tour Comparison</h2>
+    <a id="tour-all" href="assets/room-tours/all-scenes.mp4" aria-haspopup="dialog" aria-controls="tour-reel">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1.5v13L14 8z"/></svg>
+      Play all 8 tours <span>2:25</span>
+    </a>
+  </div>
+  <dialog id="tour-reel" aria-labelledby="tour-reel-title">
+    <div><strong id="tour-reel-title">All 8 room tours</strong>
+      <button type="button" aria-label="Close video"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l12 12M4 16L16 4"/></svg></button>
+    </div>
+    <video muted controls playsinline preload="none" aria-label="Four methods compared across eight room tours"></video>
+  </dialog>
+  <p>Compare the reconstructions along the same camera path. Pause or drag the timeline to compare details.</p>
   <div id="tour-player" role="group" aria-labelledby="room-tours">
     <video muted playsinline loop preload="none" hidden></video>
     <div class="grid g4" id="tour-grid">
@@ -484,6 +600,11 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
   </div>
   <h2 id="meshes-title">Make the room your own</h2>
   <p class="ed-lead">Try a room style, then select an object to change its material or position. Double-click to look closer.</p>
+  <div id="ed-scenes" class="tabs" role="group" aria-label="Choose an editable scene">
+    <button class="tab" type="button" aria-pressed="true" data-room="scannet-01">ScanNet++ Scene</button>
+    <button class="tab" type="button" aria-pressed="false" data-room="kreal-02">Kreal Scene 1</button>
+    <button class="tab" type="button" aria-pressed="false" data-room="kreal-kitchen" title="LH_17758">Kreal Scene 2</button>
+  </div>
   <div id="ed-studio" data-src="assets/splagent-0304-434de5543a88/apartment.js" aria-label="Interactive 3D room editor" aria-busy="true">
     <div class="ed-row ed-top">
       <div class="ed-views" aria-label="Camera views" role="group">
