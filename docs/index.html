@@ -214,8 +214,8 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
 <script data-goatcounter="https://seriana.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 <!-- Splagent 03-04 assets -->
-<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css?v=768cd021c0">
-<script defer src="assets/splagent-0304-434de5543a88/comparison.js?v=7b9dfb5ae2"></script>
+<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css?v=99169f5415">
+<script defer src="assets/splagent-0304-434de5543a88/comparison.js?v=21a2e238fa"></script>
 <script defer src="assets/splagent-0304-434de5543a88/keyframes.js?v=b0443b4ad3"></script>
 <script defer src="assets/splagent-0304-434de5543a88/projection-data.js?v=7aa8653fe2"></script>
 <script defer src="assets/splagent-0304-434de5543a88/search.js?v=26ea62db93"></script>
@@ -466,7 +466,7 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
     <div class="eyebrow">03 &middot; SMALL OBJECT COMPARISON</div>
   </div>
   <h2 id="small-objects-title">How does <span class="sp-name">Splagent</span> find small objects?</h2>
-  <p class="kf-intro">Follow four keyframes through the same apartment. A VLM finds objects, SAM 3 isolates them, and <strong class="sp-name">Splagent</strong> uses the 3D Gaussian scene to connect observations across views.</p>
+  <p class="kf-intro"><strong class="sp-name">Splagent</strong> uses a VLM to detect objects, SAM 3 to segment them, and the 3D Gaussian scene to match observations of the same object across views. A VLM then audits the resulting object list.</p>
   <div id="kf-demo" role="group" aria-label="Interactive object search and cross-view review">
     <div class="kf-toolbar">
       <div id="kf-frames" role="group" aria-label="Choose a keyframe">
@@ -528,17 +528,30 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
   </div>
 
   <figure id="so-comparison" aria-labelledby="so-caption">
-    <figcaption id="so-caption">Follow the highlighted objects from the full view to a close-up. Each row uses the same camera and crop across all methods.</figcaption>
+    <figcaption id="so-caption">
+      <strong>Small objects up close</strong>
+      <span id="so-examples" role="group" aria-label="Choose an example">
+        <button type="button" aria-pressed="true">Dining table</button>
+        <button type="button">Desk</button>
+        <button type="button">Stationery</button>
+        <button type="button">Shelf</button>
+        <button type="button">TV console</button>
+      </span>
+      <select id="so-method" aria-label="Choose a baseline to compare with RGB input and Splagent">
+        <option value="all">All methods</option>
+        <option value="2">Fire3D</option>
+        <option value="3">LiteReality</option>
+        <option value="4">LiteReality-Agent</option>
+      </select>
+    </figcaption>
     <table aria-label="Five small-object reconstruction comparisons">
       <thead>
-        <tr><th scope="col">RGB input</th><th scope="col">Splagent</th><th scope="col">ShapeR</th><th scope="col">WorldSculpt</th><th scope="col">Fire3D</th><th scope="col">LiteReality</th><th scope="col">LiteReality-Agent</th></tr>
+        <tr><th scope="col">RGB input</th><th scope="col">Splagent</th><th scope="col">Fire3D</th><th scope="col">LiteReality</th><th scope="col">LiteReality-Agent</th></tr>
       </thead>
       <tbody>
         <tr data-scene="dining">
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-6d5b605d1621b68fe9f4.jpg" alt="RGB input · Carafe and glass on a dining table"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-2ca326e0748a5e9d20c2.jpg" alt="Splagent · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-e511745c5130c10d2519.jpg" alt="ShapeR · Carafe and glass on a dining table"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-9548d8bfe6d9c90b9753.jpg" alt="WorldSculpt · Carafe and glass on a dining table"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-e910e7f194f463e917c3.jpg" alt="Fire3D · Carafe and glass on a dining table"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-6abfa613123883b9db64.jpg" alt="LiteReality · Carafe and glass on a dining table"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-1aa0fdad6508b9726358.jpg" alt="LiteReality-Agent · Carafe and glass on a dining table"></div></td>
@@ -546,8 +559,6 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
         <tr data-scene="desk">
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-57c352ce55c3dfe5b41a.jpg" alt="RGB input · Bottle, tablet and notebook on a blue desk"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-0746c63c557b9ab452e9.jpg" alt="Splagent · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-6266f979cc6a190942d7.jpg" alt="ShapeR · Bottle, tablet and notebook on a blue desk"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-32d9242e0ad475984350.jpg" alt="WorldSculpt · Bottle, tablet and notebook on a blue desk"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-aa9f78e4cc4221b87f17.jpg" alt="Fire3D · Bottle, tablet and notebook on a blue desk"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-0553b7b5daf0f153051d.jpg" alt="LiteReality · Bottle, tablet and notebook on a blue desk"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-049472a56ee757db87f2.jpg" alt="LiteReality-Agent · Bottle, tablet and notebook on a blue desk"></div></td>
@@ -555,8 +566,6 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
         <tr data-scene="stationery">
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-fbc8b248dc07f51edc10.jpg" alt="RGB input · Pens, scissors, sponge and small toys"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-5961bcdd8859149851ab.jpg" alt="Splagent · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-8b6385cefde7b25786f4.jpg" alt="ShapeR · Pens, scissors, sponge and small toys"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-7b1d2e6fdb5bbe7b4d7a.jpg" alt="WorldSculpt · Pens, scissors, sponge and small toys"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-fcf3bdd21660e2d7a2e5.jpg" alt="Fire3D · Pens, scissors, sponge and small toys"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-56f2b4d446435c76c0e5.jpg" alt="LiteReality · Pens, scissors, sponge and small toys"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-a9d924ba0e49af936cfa.jpg" alt="LiteReality-Agent · Pens, scissors, sponge and small toys"></div></td>
@@ -564,8 +573,6 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
         <tr data-scene="shelf">
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-37236221fa5ac78c1e53.jpg" alt="RGB input · Box on a shelf"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-aa6fd407f3829cfb88b7.jpg" alt="Splagent · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-5207f5301f2bced0e2b8.jpg" alt="ShapeR · Box on a shelf"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-1a462e6410168892b9b3.jpg" alt="WorldSculpt · Box on a shelf"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-97dd05928e4ba3f1584b.jpg" alt="Fire3D · Box on a shelf"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-a973b8ae7d13bbf80156.jpg" alt="LiteReality · Box on a shelf"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-60d330eda36c67341934.jpg" alt="LiteReality-Agent · Box on a shelf"></div></td>
@@ -573,8 +580,6 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
         <tr data-scene="console">
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-7bc5a9e9d510f1912f93.jpg" alt="RGB input · Router, power strip and plant pots below a TV"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-4afed3543d117e7f5a38.jpg" alt="Splagent · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-8f24b3058bba01a21893.jpg" alt="ShapeR · Router, power strip and plant pots below a TV"></div></td>
-          <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-0579c7b2ed062e7ae893.jpg" alt="WorldSculpt · Router, power strip and plant pots below a TV"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-771edd07d29a2029da39.jpg" alt="Fire3D · Router, power strip and plant pots below a TV"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-3fc7c4cf4d31bbe56c1e.jpg" alt="LiteReality · Router, power strip and plant pots below a TV"></div></td>
           <td><div><img loading="lazy" src="assets/splagent-0304-434de5543a88/img-ea94ddb73a099d7ebef5.jpg" alt="LiteReality-Agent · Router, power strip and plant pots below a TV"></div></td>
@@ -585,18 +590,8 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
       <button id="so-play" type="button" aria-label="Play comparison" title="Play comparison">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 4L20 12 6 20Z"/></svg>
       </button>
-      <input id="so-time" aria-label="Comparison timeline" type="range" min="0" max="1120" value="0">
-      <div class="so-views" role="group" aria-label="Pause at a view">
-        <button type="button" data-time="0" aria-pressed="true">Overview</button>
-        <button type="button" data-time="3.1" aria-pressed="false">Focus</button>
-        <button type="button" data-time="5.6" aria-pressed="false">Close-up</button>
-      </div>
-      <select id="so-method" aria-label="Choose a comparison method">
-        <option value="all">All methods</option>
-        <option value="2">ShapeR</option><option value="3">WorldSculpt</option>
-        <option value="4">Fire3D</option><option value="5">LiteReality</option>
-        <option value="6">LiteReality-Agent</option>
-      </select>
+      <input id="so-time" aria-label="Comparison timeline" type="range" min="0" max="4200" value="0">
+      <button id="so-zoom" type="button" aria-pressed="false">Close-up</button>
       <button id="so-expand" type="button" title="Full screen" aria-label="Full screen" hidden>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
       </button>

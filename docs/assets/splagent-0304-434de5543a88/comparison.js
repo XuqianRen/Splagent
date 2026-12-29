@@ -4,9 +4,10 @@
   const figure = byId('comparison');
   const play = byId('play');
   const slider = byId('time');
-  const select = byId('method');
   const expand = byId('expand');
-  const steps = [...figure.querySelectorAll('[data-time]')];
+  const tabs = [...byId('examples').querySelectorAll('button')];
+  const method = byId('method'), zoomButton = byId('zoom');
+  const titles = tabs.map(tab => tab.textContent);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = Number(slider.max) / 100;
 
@@ -30,8 +31,17 @@
     return t * t * t * (t * (t * 6 - 15) + 10);
   }
 
-  let previousZoom, previousAlpha, previousStage;
-  function paint(time) {
+  const interval = duration / scenes.length;
+  let previousZoom, previousAlpha, active = -1;
+  function paint(elapsed) {
+    const index = Math.min(scenes.length - 1, Math.floor(elapsed / interval));
+    if (active !== index) {
+      scenes.forEach(({row}, i) => { row.hidden = i !== index; });
+      tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
+      slider.setAttribute('aria-valuetext', titles[index] + ', ' + (index + 1) + ' of 5');
+      active = index;
+    }
+    const time = (elapsed - index * interval) * 11.2 / interval;
     const zoom = ease((time - 3.75) / 1.5) - ease((time - 9.92) / 1.28);
     const alpha = ease((time - 2) / .56) * (1 - ease((time - 4.34) / .82));
     // Keep the images still while the reader is comparing crops.
@@ -49,16 +59,14 @@
         style.setProperty('--size', pct(scale / end));
       }
       figure.style.setProperty('--alpha', alpha);
+      zoomButton.setAttribute('aria-pressed', String(zoom >= .5));
+      zoomButton.textContent = zoom >= .5 ? 'Overview' : 'Close-up';
       previousZoom = zoom;
       previousAlpha = alpha;
     }
 
-    slider.value = Math.round(time * 100);
-    const stage = time < 2.1 || time > 10.62 ? 0 : time < 4.5 ? 1 : 2;
-    if (stage !== previousStage) {
-      steps.forEach((button, i) => button.setAttribute('aria-pressed', i === stage));
-      previousStage = stage;
-    }
+    slider.value = Math.round(elapsed * 100);
+    slider.style.setProperty('--progress', pct(elapsed / duration));
   }
 
   let time = 0, frame = 0, last = 0;
@@ -85,7 +93,6 @@
     paint(time);
     sync();
   }
-  steps.forEach(button => button.addEventListener('click', () => seek(Number(button.dataset.time))));
   slider.addEventListener('input', () => seek(Number(slider.value) / 100));
   play.addEventListener('click', () => {
     paused = !!frame;
@@ -93,18 +100,24 @@
     sync();
   });
 
-  // Keep RGB and Splagent visible when selecting a single baseline.
-  function columns() {
-    const single = select.value !== 'all';
-    figure.classList.toggle('so-single', single);
+  const jump = (index, close) => seek(interval * (index + (close ? .5 : 0)));
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => jump(i, previousZoom >= .5)));
+  zoomButton.addEventListener('click', () => jump(active, previousZoom < .5));
+  function chooseMethods() {
+    const solo = method.value !== 'all';
+    figure.classList.toggle('so-solo', solo);
     for (const row of figure.querySelectorAll('tr')) {
       for (let i = 2; i < row.cells.length; i++) {
-        row.cells[i].hidden = single && i !== Number(select.value);
+        row.cells[i].hidden = solo && i !== Number(method.value);
       }
     }
   }
-  select.addEventListener('change', columns);
-  columns();
+  method.addEventListener('change', () => {
+    chooseMethods();
+    jump(active, previousZoom >= .5);
+  });
+  chooseMethods();
+
   expand.hidden = !document.fullscreenEnabled;
   expand.addEventListener('click', async () => {
     try {
@@ -132,6 +145,7 @@
     observer.observe(figure);
   } else inView = true;
 
+  for (const img of figure.querySelectorAll('img')) img.loading = 'eager';
   figure.querySelector('.so-tools').hidden = false;
   paint(0);
   sync();
