@@ -484,3 +484,67 @@
 
 #ed-studio .ed-loader{flex-direction:column;gap:14px;overflow-wrap:anywhere}
 #ed-studio .ed-loader button{background:var(--ed-jade);color:white;padding:8px 20px}
+
+/* 03 · Search, projection and notebook review */
+#small-objects {padding-top:16px}
+#small-objects .kf-intro{margin:5px 0 16px}
+#small-objects h2{margin-bottom:6px}
+#story {display:flex;gap:6px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+#kf-demo #story button {font-size:14px;font-weight:600;line-height:1.35}
+#kf-demo #story-play {border-radius:100%;width:35px;height:35px;background:var(--accent);color:var(--bg);display:grid;place-items:center;margin-right:6px}
+#kf-demo #story-play svg {width:17px;height:17px;stroke:none;fill:currentColor}
+#kf-demo #story .part {flex:1;padding:9px 0 11px;position:relative;color:var(--muted);border-radius:7px 7px 0 0}
+#kf-demo #story .part[aria-pressed=true] {color:var(--accent)}
+#story .part:after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--progress),var(--line) 0%)}
+#kf-list i {display:none;width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px #0001;flex-shrink:0}
+#kf-list small{display:none;margin-left:auto;color:var(--accent);font-size:11px;white-space:nowrap;font-weight:600}
+#kf-demo[data-masks=true] #kf-list i,#kf-demo[data-linked=true] #kf-list small:not(:empty){display:inline-block}
+#kf-demo[data-linked=true] #kf-list button:after{display:none}
+#kf-demo[data-linked=true] #kf-list small:not(:empty):before {content:'↔ '}
+#kf-hint {min-height:42px}
+#kf-board {touch-action:pan-y}
+@media(max-width:780px){
+ #story {padding:8px;gap:3px}
+ #kf-demo #story button{font-size:12px}
+ #kf-demo #story-play{width:29px;height:29px;margin-right:2px}
+ #kf-demo #kf-list button{font-size:12px;gap:4px;padding:4px}
+ #kf-demo #kf-list button span{font-size:10px}
+ #kf-demo #kf-list button small{font-size:10px}
+ .kf-layout{display:contents}
+ #kf-demo{display:flex;flex-direction:column}
+ .kf-panel{order:1}
+ #kf-demo #kf-hint{min-height:55px}
+}
+
+
+#kf-demo{position:relative}
+#kf-list{position:relative}
+#kf-demo #auditor{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 6px 9px #0e22332b)}
+#kf-demo.reviewing #kf-scout{opacity:0!important}
+#kf-demo.reviewing .kf-heading h3,#kf-demo.audited .kf-heading h3{font-size:16px}
+#kf-demo.reviewing #kf-character,#kf-demo.audited #kf-character{width:72px;margin:17px 0}
+#kf-demo #kf-list button.checking{background:var(--accent-soft);box-shadow:inset 3px 0 var(--accent);font-weight:700;color:var(--accent)}
+#kf-demo.reviewing #kf-list .checked:after,#kf-demo.audited #kf-list button:after{content:'✓';color:var(--accent);display:block;margin-left:auto}
+#kf-demo.reviewing #kf-list .checked small,#kf-demo.audited #kf-list button small{display:none}
+#review-meter{display:none;margin-top:6px;border-radius:4px;height:4px;background:linear-gradient(to right,var(--accent) var(--review),var(--line) 0%)}
+.reviewing #review-meter,.audited #review-meter{display:block}
+@media(max-width:780px){
+ #kf-demo #story button{font-size:clamp(10px,2.7vw,12px)}
+ #kf-demo #story-play{width:26px;height:26px;margin-right:0}
+ #kf-demo.reviewing #kf-character,#kf-demo.audited #kf-character{width:42px;margin:3px 0}
+ #kf-demo.reviewing .kf-heading h3,#kf-demo.audited .kf-heading h3{font-size:13px}
+ #kf-demo #kf-count{font-size:10px}
+ #kf-demo.reviewing .kf-field{opacity:0}
+}
+
+
+#kf-demo.reviewing #kf-list .checking {background:var(--accent-soft);position:relative}
+#kf-demo.reviewing #kf-list .checking:before{content:'';position:absolute;left:2px;top:calc(50% - 5px);border:5px solid transparent;border-left:6px solid var(--accent)}
+#kf-demo.reviewing #kf-list .checking span{padding-left:3px}
+@media (max-width:780px){
+ #kf-demo.reviewing .kf-panel{grid-template-rows:clamp(115px,40vw,155px) auto}
+ #kf-demo.reviewing #kf-character{display:none}
+ #kf-demo.reviewing #kf-count{font-size:12px}
+ #kf-demo.reviewing .kf-heading h3{font-size:15px}
+ #kf-demo.reviewing .kf-field{visibility:hidden}
+}

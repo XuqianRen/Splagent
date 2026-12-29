@@ -214,10 +214,11 @@ footer{padding:36px 0 60px;color:var(--muted);font-size:14px;text-align:center;b
 <script data-goatcounter="https://seriana.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 <!-- Splagent 03-04 assets -->
-<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css?v=2e031f2329">
+<link rel="stylesheet" href="assets/splagent-0304-434de5543a88/sections.css?v=768cd021c0">
 <script defer src="assets/splagent-0304-434de5543a88/comparison.js?v=7b9dfb5ae2"></script>
 <script defer src="assets/splagent-0304-434de5543a88/keyframes.js?v=b0443b4ad3"></script>
-<script defer src="assets/splagent-0304-434de5543a88/search.js?v=afd9d754f9"></script>
+<script defer src="assets/splagent-0304-434de5543a88/projection-data.js?v=7aa8653fe2"></script>
+<script defer src="assets/splagent-0304-434de5543a88/search.js?v=26ea62db93"></script>
 <script defer src="assets/splagent-0304-434de5543a88/studio.js?v=36f0f18d09"></script>
 <!-- /Splagent 03-04 assets -->
 <link rel="stylesheet" href="assets/room-tours/player.css?v=7b46579cf5">
@@ -465,8 +466,8 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
     <div class="eyebrow">03 &middot; SMALL OBJECT COMPARISON</div>
   </div>
   <h2 id="small-objects-title">How does <span class="sp-name">Splagent</span> find small objects?</h2>
-  <p class="kf-intro">Gemini, a vision-language model, labels and locates <strong>objects in each 2D keyframe</strong>, from the dining table to the glass on top. A second pass checks selected frames at full resolution for small items. <strong class="sp-name">Splagent</strong> then uses the 3D Gaussian scene to match repeated observations across views.</p>
-  <div id="kf-demo" role="group" aria-label="Interactive keyframe search">
+  <p class="kf-intro">Follow four keyframes through the same apartment. A VLM finds objects, SAM 3 isolates them, and <strong class="sp-name">Splagent</strong> uses the 3D Gaussian scene to connect observations across views.</p>
+  <div id="kf-demo" role="group" aria-label="Interactive object search and cross-view review">
     <div class="kf-toolbar">
       <div id="kf-frames" role="group" aria-label="Choose a keyframe">
         <button type="button" aria-pressed="true">All frames</button>
@@ -487,7 +488,7 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
       <div class="kf-panel">
         <div class="kf-heading">
           <div><h3>Object labels</h3><span id="kf-count" role="status"></span></div>
-          <button type="button" id="kf-character" title="Replay keyframe search" aria-label="Replay the robot’s keyframe search">
+          <button type="button" id="kf-character" title="Replay keyframe search" aria-label="Replay the full animation">
             <canvas id="kf-scout" width="220" height="220" aria-hidden="true"></canvas>
           </button>
         </div>
@@ -497,6 +498,15 @@ dialog.tz-dlg::backdrop{background:rgba(10,14,16,.6);backdrop-filter:blur(3px)}
         </label>
         <div id="kf-list" role="group" aria-label="Objects by keyframe"></div>
       </div>
+    </div>
+    <div id="story" role="group" aria-label="Animation stages">
+      <button type="button" id="story-play" aria-label="Pause"><svg viewBox="0 0 24 24"><path/></svg></button>
+      <button class="part" type="button">Search</button>
+      <button class="part" type="button">Label</button>
+      <button class="part" type="button">Mask</button>
+      <button class="part" type="button">Project</button>
+      <button class="part" type="button">Match</button>
+      <button class="part" type="button">Review</button>
     </div>
     <div class="kf-hint" id="kf-hint">Choose a keyframe or search for an object.</div>
     <img id="kf-mascot" src="assets/splagent-0304-434de5543a88/img-8fe1ad743bc56d072a7f.webp" alt="" hidden>
